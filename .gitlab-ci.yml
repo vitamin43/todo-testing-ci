@@ -1,0 +1,124 @@
+stages:
+  - build
+  - format
+  - lint
+  - test
+  - analyze
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+
+cache:
+  key: maven-repo
+  paths:
+    - .m2/repository
+    - node_modules/
+
+build-backend:
+  stage: build
+  script:
+    - mkdir -p .m2/repository
+    - cd Backend
+    - mvn clean compile
+  tags:
+    - maven
+    - openjdk21
+
+build-frontend:
+  stage: build
+  script:
+    - echo "Navigating to the frontend directory..."
+    - cd frontend
+    - echo "Installing dependencies..."
+    - npm install
+    - echo "Building project..."
+    - npm run build
+    - echo "Build completed"
+  tags:
+    - nodejs
+
+format-frontend:
+  stage: format
+  script:
+    - echo "Navigating to the frontend directory..."
+    - cd frontend
+    - echo "Installing dependencies..."
+    - npm install
+    - echo "Running code formatter..."
+    - npm run format
+  tags:
+    - nodejs
+  allow_failure: true
+  only:
+    - master
+
+lint-backend:
+  stage: lint
+  script:
+    - cd Backend
+    - mvn checkstyle:check
+  tags:
+    - maven
+    - openjdk21
+  allow_failure: true
+  only:
+    - master
+
+lint-frontend:
+  stage: lint
+  script:
+    - echo "Navigating to the frontend directory..."
+    - cd frontend
+    - echo "Installing dependencies..."
+    - npm install
+    - echo "Running ESLint..."
+    - npm run lint
+  tags:
+    - nodejs
+  allow_failure: true
+  only:
+    - master
+
+test-backend:
+  stage: test
+  script:
+    - cd Backend
+    - mvn test
+  tags:
+    - maven
+    - openjdk21
+
+test-frontend:
+  stage: test
+  script:
+    - echo "Navigating to the frontend directory..."
+    - cd frontend
+    - echo "Installing dependencies..."
+    - npm install
+    - echo "Running unit tests..."
+    - npm test
+  tags:
+    - nodejs
+  allow_failure: true
+
+sonar-analysis-frontend:
+  stage: analyze
+  script:
+    - cd frontend
+    - sonar-scanner -Dsonar.projectKey=kms_toDoApp -Dsonar.sources=. -Dsonar.host.url="https://scm.thm.de/sonar" -Dsonar.login="$SONAR_TOKEN"
+  tags:
+    - sonarqube
+  only:
+    - master
+
+sonar-analysis-backend:
+  stage: analyze
+  script:
+    - cd Backend
+    - mvn clean verify jacoco:report
+    - mvn sonar:sonar -Dsonar.projectKey=kms_toDoApp -Dsonar.host.url="https://scm.thm.de/sonar" -Dsonar.login="$SONAR_TOKEN" -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
+  tags:
+    - maven
+    - openjdk21
+  only:
+    - master

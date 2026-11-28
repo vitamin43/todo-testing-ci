@@ -1,0 +1,23 @@
+# Dependencies and build output
+**/node_modules/
+**/.next/
+**/target/
+**/dist/
+**/build/
+
+# Local databases and runtime data
+**/data/*.mv.db
+**/data/*.trace.db
+*.db
+
+# Credentials and machine-specific settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.idea/
+.vscode/
+.DS_Store
