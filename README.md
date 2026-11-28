@@ -1,6 +1,6 @@
 # KMS Scrum – To-do-Anwendung mit automatisierten Tests
 
-Hochschulprojekt aus **Konzepte moderner Softwareentwicklung (KMS)**, Wintersemester 2024/25. Im Mittelpunkt dieser Übung standen **automatisierte Tests, Codequalität und CI/CD**. Die Anwendung ist eine Aufgabenverwaltung mit Anmeldung und persönlichen To-dos.
+Im Mittelpunkt dieser Übung standen **automatisierte Tests, Codequalität und CI/CD**. Die Anwendung ist eine Aufgabenverwaltung mit Anmeldung und persönlichen To-dos.
 
 ## Funktionen
 
@@ -74,7 +74,3 @@ Die lokale H2-Datenbank wird neu angelegt. Das ursprüngliche Datenbankabbild is
 - **GitHub Actions:** `.github/workflows/ci.yml` wurde für die öffentliche Projektpräsentation ergänzt und führt Backend-Build/Tests sowie Frontend-Jest-Tests aus.
 
 Die Konfiguration beschreibt die vorgesehenen Prüfungen. Ein erfolgreicher GitHub-Run sollte nach dem Hochladen unter **Actions** überprüft werden.
-
-## Einordnung
-
-Dies ist ein **gemeinschaftlich entwickeltes Hochschulprojekt**, keine produktiv betriebene Anwendung. Der Quellcode dokumentiert die damalige Umsetzung; die GitHub-Action und diese README wurden für die öffentliche Präsentation ergänzt. Die Projektarbeit wurde von mehreren Studierenden gemeinsam durchgeführt.
