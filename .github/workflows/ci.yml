@@ -1,4 +1,4 @@
-name: Tests and Build
+name: Build, Tests and Code Quality
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   backend:
-    name: Backend - Maven and JUnit
+    name: Backend | Build, JUnit, JaCoCo
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -22,11 +22,18 @@ jobs:
           java-version: '21'
           cache: maven
           cache-dependency-path: Backend/pom.xml
-      - name: Build, test and create coverage report
-        run: mvn --batch-mode --no-transfer-progress clean verify
+      - name: Compile, run tests and produce coverage report
+        run: ./mvnw --batch-mode --no-transfer-progress clean verify
+      - name: Upload JaCoCo coverage report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: backend-jacoco-report
+          path: Backend/target/site/jacoco/
+          if-no-files-found: warn
 
   frontend:
-    name: Frontend - Jest
+    name: Frontend | Build and Jest
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -42,3 +49,68 @@ jobs:
         run: npm ci
       - name: Run Jest tests
         run: npm test -- --ci --watch=false --runInBand
+      - name: Build Next.js application
+        run: npm run build
+
+  code-quality:
+    name: Code quality | Checkstyle, ESLint, Prettier
+    runs-on: ubuntu-latest
+    # The original GitLab pipeline allowed formatting and lint checks to fail.
+    # Keep these checks visible without hiding successful builds/tests.
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: Backend/pom.xml
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Check Java style (Checkstyle)
+        working-directory: Backend
+        continue-on-error: true
+        run: ./mvnw --batch-mode --no-transfer-progress checkstyle:check
+      - name: Check frontend code (ESLint)
+        working-directory: frontend
+        continue-on-error: true
+        run: npx eslint .
+      - name: Check frontend formatting (Prettier)
+        working-directory: frontend
+        continue-on-error: true
+        run: npx prettier --check '**/*.{js,jsx,ts,tsx}'
+
+  sonarqube:
+    name: SonarQube Cloud | Backend and Frontend
+    runs-on: ubuntu-latest
+    # Activate after connecting this repo to SonarQube Cloud and setting
+    # the repository variables SONAR_ORGANIZATION and SONAR_PROJECT_KEY.
+    if: ${{ vars.SONAR_ORGANIZATION != '' && vars.SONAR_PROJECT_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: Backend/pom.xml
+      - name: Build Java classes and JaCoCo XML coverage
+        working-directory: Backend
+        run: ./mvnw --batch-mode --no-transfer-progress clean verify
+      - name: Analyze with SonarQube Cloud
+        if: ${{ env.SONAR_TOKEN != '' }}
+        uses: SonarSource/sonarqube-scan-action@v8
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
+            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
