@@ -1,61 +1,60 @@
 # To-do App – Automated Testing & CI/CD
 
-Full-Stack-To-do-Anwendung mit Schwerpunkt auf **automatisierten Tests, Codequalität und CI/CD**. Entwickelt als Hochschulprojekt im Team.
+A full-stack task management application focused on **automated testing, code quality, and CI/CD**. Developed as a team university project.
 
-## Tech-Stack
+## Tech Stack
 
-| Bereich | Technologien |
-|---|---|
+| Area | Technologies |
+| --- | --- |
 | Backend | Java 21, Spring Boot, Spring Security, Maven |
 | Frontend | Next.js, React, TypeScript |
-| Datenbank | H2 |
-| Backend-Testing | JUnit 5, Mockito |
-| Frontend-Testing | Jest, React Testing Library |
-| Codequalität | JaCoCo, SonarQube, Checkstyle, ESLint, Prettier |
+| Database | H2 |
+| Backend testing | JUnit 5, Mockito |
+| Frontend testing | Jest, React Testing Library |
+| Code quality | JaCoCo, SonarQube Cloud, Checkstyle, ESLint, Prettier |
 | CI/CD | GitLab CI, GitHub Actions |
 
 ## Testing & CI/CD
 
-Im Projekt wurden automatisierte Backend- und Frontend-Tests sowie verschiedene Verfahren zur Qualitätssicherung eingesetzt.
+- **JUnit & Mockito:** Backend unit tests covering application logic, error handling, and access control.
+- **Jest & React Testing Library:** Frontend component and interaction tests.
+- **JaCoCo:** Backend code coverage measurement with an HTML report uploaded as a GitHub Actions artifact.
+- **Checkstyle, ESLint & Prettier:** Automated static checks and formatting validation.
+- **SonarQube Cloud:** Code analysis integrated into GitHub Actions, including JaCoCo coverage results.
+- **GitLab CI:** Original pipeline for builds, tests, formatting, linting, and SonarQube analysis.
+- **GitHub Actions:** Backend and frontend builds, automated tests, code checks, coverage reporting, and SonarQube analysis.
 
-- **JUnit & Mockito:** Unit-Tests für die Anwendungslogik, einschließlich Fehlerfällen und Zugriffsrechten
-- **Jest & React Testing Library:** Komponenten- und Interaktionstests im Frontend
-- **JaCoCo:** Messung und Auswertung der Backend-Testabdeckung
-- **Checkstyle, ESLint & Prettier:** Statische Codeprüfungen und Formatierung
-- **SonarQube:** Codequalitätsanalyse in der ursprünglichen GitLab-CI-Konfiguration
-- **GitLab CI:** Automatisierte Builds, Tests und Qualitätsprüfungen
-- **GitHub Actions:** Automatisierte Backend- und Frontend-Tests bei Pushes und Pull Requests
+**Explore the implementation:**
 
-**Technische Einblicke:**
+- [Backend tests](Backend/src/test/)
+- [Frontend tests](frontend/__tests__/)
+- [Original GitLab CI configuration](.gitlab-ci.yml)
+- [GitHub Actions workflow](.github/workflows/ci.yml)
+- [SonarQube Cloud analysis](https://sonarcloud.io/project/overview?id=vitamin43_todo-testing-ci)
 
-- [Backend-Tests](Backend/src/test/)
-- [Frontend-Tests](frontend/__tests__/)
-- [GitLab-CI-Konfiguration](.gitlab-ci.yml)
-- [GitHub-Actions-Workflow](.github/workflows/ci.yml)
-
-## Projektstruktur
+## Project Structure
 
 ```text
-Backend/           Spring-Boot-Anwendung
-frontend/          Next.js-Anwendung
-.github/workflows/ GitHub Actions
-.gitlab-ci.yml     Ursprüngliche CI/CD-Pipeline
+Backend/            Spring Boot application and tests
+frontend/           Next.js application and tests
+.github/workflows/  GitHub Actions configuration
+.gitlab-ci.yml      Original GitLab CI pipeline
 ```
 
-## Lokal ausführen
+## Run Tests Locally
 
-**Backend**
+Requires Java 21, Maven, Node.js 22, and npm.
 
-Voraussetzungen: Java 21 und Maven.
+**Backend (JUnit and JaCoCo):**
 
 ```bash
 cd Backend
 ./mvnw clean verify
 ```
 
-**Frontend**
+The local JaCoCo HTML report is generated at `Backend/target/site/jacoco/index.html` (relative to the repository root).
 
-Voraussetzungen: Node.js 22 und npm.
+**Frontend (Jest):**
 
 ```bash
 cd frontend
@@ -63,16 +62,16 @@ npm ci
 npm test -- --ci --watch=false --runInBand
 ```
 
-### Anwendung starten
+## Start the Application
 
-Backend:
+**Backend:**
 
 ```bash
 cd Backend
 ./mvnw spring-boot:run
 ```
 
-Frontend:
+**Frontend (in another terminal):**
 
 ```bash
 cd frontend
@@ -80,6 +79,6 @@ npm ci
 npm run dev
 ```
 
-Die Anwendung ist anschließend unter `http://localhost:3000` erreichbar. Das Backend verwendet standardmäßig Port `8080`.
+Frontend: `http://localhost:3000` · Backend: `http://localhost:8080`
 
-**Hinweis:** Das Repository enthält eine lokale Demo-Konfiguration. Für den produktiven Einsatz sind unter anderem eigene JWT-Zugangsdaten erforderlich.
+**Note:** The repository uses a local demo configuration. Configure a strong `JWT_SECRET` before deploying it outside a local development environment.
