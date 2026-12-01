@@ -1,43 +1,61 @@
-# KMS Scrum – To-do-Anwendung mit automatisierten Tests
+# To-do App – Automated Testing & CI/CD
 
-Im Mittelpunkt dieser Übung standen **automatisierte Tests, Codequalität und CI/CD**. Die Anwendung ist eine Aufgabenverwaltung mit Anmeldung und persönlichen To-dos.
+Full-Stack-To-do-Anwendung mit Schwerpunkt auf **automatisierten Tests, Codequalität und CI/CD**. Entwickelt als Hochschulprojekt im Team.
 
-## Funktionen
+## Tech-Stack
 
-- Registrierung und Anmeldung
-- Aufgaben erstellen, bearbeiten und löschen
-- Aufgaben sortieren und priorisieren (Prioritätsmarkierung in der damaligen Version nur clientseitig)
+| Bereich | Technologien |
+|---|---|
+| Backend | Java 21, Spring Boot, Spring Security, Maven |
+| Frontend | Next.js, React, TypeScript |
+| Datenbank | H2 |
+| Backend-Testing | JUnit 5, Mockito |
+| Frontend-Testing | Jest, React Testing Library |
+| Codequalität | JaCoCo, SonarQube, Checkstyle, ESLint, Prettier |
+| CI/CD | GitLab CI, GitHub Actions |
 
-## Technologien
+## Testing & CI/CD
 
-| Bereich | Verwendet |
-| --- | --- |
-| Backend | Java 21, Spring Boot 3.3.5, Maven, H2, Spring Security / JWT |
-| Frontend | Next.js 15, React 18, TypeScript |
-| Backend-Tests | JUnit 5, Mockito |
-| Frontend-Tests | Jest, React Testing Library |
-| Testabdeckung | JaCoCo im Maven-Build konfiguriert |
-| Codequalität | Checkstyle, ESLint, Prettier, SonarQube in der ursprünglichen GitLab-CI-Konfiguration |
-| CI/CD | Originale `.gitlab-ci.yml`; ergänzter GitHub-Actions-Workflow |
+Im Projekt wurden automatisierte Backend- und Frontend-Tests sowie verschiedene Verfahren zur Qualitätssicherung eingesetzt.
 
-## Testschwerpunkte
+- **JUnit & Mockito:** Unit-Tests für die Anwendungslogik, einschließlich Fehlerfällen und Zugriffsrechten
+- **Jest & React Testing Library:** Komponenten- und Interaktionstests im Frontend
+- **JaCoCo:** Messung und Auswertung der Backend-Testabdeckung
+- **Checkstyle, ESLint & Prettier:** Statische Codeprüfungen und Formatierung
+- **SonarQube:** Codequalitätsanalyse in der ursprünglichen GitLab-CI-Konfiguration
+- **GitLab CI:** Automatisierte Builds, Tests und Qualitätsprüfungen
+- **GitHub Actions:** Automatisierte Backend- und Frontend-Tests bei Pushes und Pull Requests
 
-**Backend:** `Backend/src/test/` enthält Tests der Aufgabenlogik, darunter Anlegen, Bearbeiten, Sortieren und Zugriffskontrolle bei nicht berechtigten Nutzern. Repositories werden mit Mockito gemockt. Ein weiterer Test prüft den Spring-Anwendungskontext.
+**Technische Einblicke:**
 
-**Frontend:** `frontend/__tests__/` enthält Komponenten- und Interaktionstests für Login, Registrierung, Aufgabenpriorisierung und -sortierung. Externe Anfragen und Browserfunktionen werden für Tests gemockt.
+- [Backend-Tests](Backend/src/test/)
+- [Frontend-Tests](frontend/__tests__/)
+- [GitLab-CI-Konfiguration](.gitlab-ci.yml)
+- [GitHub-Actions-Workflow](.github/workflows/ci.yml)
 
-## Tests lokal ausführen
+## Projektstruktur
 
-**Voraussetzungen:** JDK 21, Maven und Node.js 22 mit npm.
+```text
+Backend/           Spring-Boot-Anwendung
+frontend/          Next.js-Anwendung
+.github/workflows/ GitHub Actions
+.gitlab-ci.yml     Ursprüngliche CI/CD-Pipeline
+```
 
-Backend:
+## Lokal ausführen
+
+**Backend**
+
+Voraussetzungen: Java 21 und Maven.
 
 ```bash
 cd Backend
 ./mvnw clean verify
 ```
 
-Frontend (in einem zweiten Terminal):
+**Frontend**
+
+Voraussetzungen: Node.js 22 und npm.
 
 ```bash
 cd frontend
@@ -45,9 +63,7 @@ npm ci
 npm test -- --ci --watch=false --runInBand
 ```
 
-Die Maven-Konfiguration enthält JaCoCo; nach erfolgreichem `verify` ist der Coverage-Report unter `Backend/target/site/jacoco/index.html` zu finden.
-
-## Lokal starten
+### Anwendung starten
 
 Backend:
 
@@ -64,13 +80,6 @@ npm ci
 npm run dev
 ```
 
-Frontend: <http://localhost:3000> · Backend: <http://localhost:8080>
+Die Anwendung ist anschließend unter `http://localhost:3000` erreichbar. Das Backend verwendet standardmäßig Port `8080`.
 
-Die lokale H2-Datenbank wird neu angelegt. Das ursprüngliche Datenbankabbild ist aus dieser öffentlichen Kopie entfernt. Das Backend enthält einen **nur für die lokale Demo** vorgesehenen JWT-Standardschlüssel; für jede echte Bereitstellung muss `JWT_SECRET` mit einem eigenen starken Wert gesetzt werden.
-
-## CI/CD
-
-- **GitLab:** `.gitlab-ci.yml` stammt aus der Hochschulübung und beschreibt Build, Formatierung, Linting, Tests und SonarQube-Analyse. Einzelne Jobs waren auf `master` beschränkt bzw. durften fehlschlagen.
-- **GitHub Actions:** `.github/workflows/ci.yml` wurde für die öffentliche Projektpräsentation ergänzt und führt Backend-Build/Tests sowie Frontend-Jest-Tests aus.
-
-Die Konfiguration beschreibt die vorgesehenen Prüfungen. Ein erfolgreicher GitHub-Run sollte nach dem Hochladen unter **Actions** überprüft werden.
+**Hinweis:** Das Repository enthält eine lokale Demo-Konfiguration. Für den produktiven Einsatz sind unter anderem eigene JWT-Zugangsdaten erforderlich.
